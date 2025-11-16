@@ -10,12 +10,15 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-        html, body {
+        html,
+        body {
             margin: 0;
             padding: 0;
             width: 100%;
-            height: 100dvh; /* Altura real del móvil (corrige barra del navegador) */
-            overflow: hidden; /* 🚫 NO SCROLL */
+            height: 100dvh;
+            /* Altura real del móvil (corrige barra del navegador) */
+            overflow: hidden;
+            /* 🚫 NO SCROLL */
         }
 
         body {
@@ -24,8 +27,10 @@
 
         #appContent {
             width: 100%;
-            height: 100dvh; /* la app ocupa EXACTAMENTE la pantalla */
-            overflow: hidden; /* sin scroll */
+            height: 100dvh;
+            /* la app ocupa EXACTAMENTE la pantalla */
+            overflow: hidden;
+            /* sin scroll */
             display: flex;
             flex-direction: column;
         }
@@ -36,12 +41,13 @@
             overflow: hidden;
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            grid-auto-rows: 1fr; /* todas las filas misma altura */
+            grid-auto-rows: 1fr;
+            /* todas las filas misma altura */
         }
 
         /* 📌 Calendario SIN alturas fijas */
         /* Las celdas se adaptan perfectamente al alto */
-        #calendarGrid > div {
+        #calendarGrid>div {
             min-height: 0;
             min-width: 0;
             overflow: hidden;
@@ -73,7 +79,6 @@
 
 <body class="bg-gray-100 text-gray-900">
 
-    <!-- 🔵 LOADER -->
     <div id="loadingSpinner" class="flex items-center justify-center w-full h-full">
         <div class="text-center">
             <svg class="animate-spin h-10 w-10 text-blue-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -87,10 +92,8 @@
         </div>
     </div>
 
-    <!-- 🔵 APLICACIÓN COMPLETA (pantalla 100% sin scroll) -->
     <div id="appContent" class="hidden w-full h-full flex flex-col">
 
-        <!-- 🔵 HEADER -->
         <header class="flex items-center justify-between px-4 py-2 border-b border-gray-300 flex-none">
             <h1 class="text-2xl font-bold text-blue-700">Mi Gestor de Turnos</h1>
 
@@ -112,16 +115,14 @@
             </div>
         </header>
 
-        <!-- 🔵 CALENDARIO (ocupa todo el espacio restante) -->
         <main class="flex-1 overflow-hidden p-2">
             <div id="calendarGrid" class="w-full h-full bg-gray-200 border border-gray-200 rounded-lg shadow-lg">
             </div>
         </main>
-       
+
 
     </div>
 
-    <!-- 🔵 MODAL -->
     <div id="shiftModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
         <div class="bg-white rounded-lg shadow-2xl w-full max-w-md">
             <form id="shiftForm">
@@ -178,9 +179,9 @@
         </div>
     </div>
 
-    <!-- 🔵 JAVASCRIPT (todo tu código original completo, sin recortes) -->
     <script>
         /* ---------- CONFIG ------------- */
+        // URL de la API (Mantenida sin cambios según tu petición)
         const API_BASE = "https://gestor-de-turnos-kp3t.onrender.com";
         const API_URL = `${API_BASE}/shifts`;
 
@@ -219,22 +220,31 @@
                 await loadShifts();
                 showApp();
                 renderCalendar();
+                // Actualiza cada 5 segundos para ver cambios de otros usuarios
                 setInterval(loadShifts, 5000);
 
             } catch (err) {
                 console.error("Init error:", err);
-                loadingSpinner.innerText = "Error al cargar la app. Revisa consola.";
+                loadingSpinner.innerText = "Error al cargar la app. Revisa consola. Asegúrate que el backend está corriendo en " + API_BASE;
             }
         }
 
         async function loadShifts() {
             try {
                 const res = await fetch(API_URL);
+
+                if (!res.ok) {
+                    throw new Error(`Fallo al cargar la API: ${res.status} ${res.statusText}`);
+                }
+
                 const data = await res.json();
                 allShifts = data.items.map(i => ({ id: i.id, date: i.date, name: i.name }));
                 renderCalendar();
             } catch (err) {
-                console.error(err);
+                console.error("Error al cargar datos del servidor:", err);
+                // Si falla, al menos intentamos renderizar lo que tengamos para no bloquear la UI
+                // Pero el error se propaga para que initApp muestre el mensaje de fallo
+                throw err;
             }
         }
 
@@ -244,11 +254,13 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(record)
             });
+            if (!res.ok) throw new Error("Fallo al crear turno");
             return res.json();
         }
 
         async function deleteShift(id) {
             const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error("Fallo al borrar turno");
             return true;
         }
 
@@ -272,15 +284,16 @@
             });
 
             const firstDay = new Date(year, month, 1);
+            // Corrige: 0 (domingo) a 6, el resto a día-1 (lunes=0)
             let dayOfWeek = firstDay.getDay();
             let startOffset = (dayOfWeek === 0) ? 6 : dayOfWeek - 1;
 
             const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-            const prevMonth = new Date(year, month, 0);
-            const daysInPrevMonth = prevMonth.getDate();
-            const prevYear = prevMonth.getFullYear();
-            const prevMonthNum = prevMonth.getMonth();
+            const prevMonthDate = new Date(year, month, 0);
+            const daysInPrevMonth = prevMonthDate.getDate();
+            const prevYear = prevMonthDate.getFullYear();
+            const prevMonthNum = prevMonthDate.getMonth();
 
             for (let i = 0; i < startOffset; i++) {
                 const day = daysInPrevMonth - startOffset + 1 + i;
@@ -291,15 +304,15 @@
                 calendarGrid.appendChild(createDayCell(year, month, day, false));
             }
 
+            const totalCellsRendered = startOffset + daysInMonth;
+            const cellsToFill = 42 - totalCellsRendered;
+
             const nextMonth = new Date(year, month + 1, 1);
             const nextYear = nextMonth.getFullYear();
             const nextMonthNum = nextMonth.getMonth();
 
-            const totalCellsRendered = startOffset + daysInMonth;
-            let day = 1;
-            while (totalCellsRendered + day - 1 < 42) {
+            for (let day = 1; day <= cellsToFill; day++) {
                 calendarGrid.appendChild(createDayCell(nextYear, nextMonthNum, day, true));
-                day++;
             }
         }
 
@@ -377,16 +390,20 @@
             shiftDateInput.value = dateString;
 
             const ids = dayShifts.map(s => s.id);
+            // Guarda los IDs para saber qué borrar al guardar cambios
             shiftForm.dataset.existingIds = JSON.stringify(ids);
 
+            // Limpiar selección previa
             document.querySelectorAll('#shiftOptionsContainer button')
                 .forEach(b => b.classList.remove('selected-shift'));
 
+            // Pre-selecciona los turnos guardados en la DB
             dayShifts.forEach(s => {
                 const btn = document.querySelector(`#shiftOptionsContainer button[data-name="${s.name}"]`);
                 if (btn) btn.classList.add('selected-shift');
             });
 
+            // Muestra/Oculta el botón de limpiar
             deleteButton.classList.toggle('hidden', ids.length === 0);
         }
 
@@ -407,11 +424,23 @@
             const date = shiftDateInput.value;
             const oldIds = JSON.parse(shiftForm.dataset.existingIds || "[]");
 
-            for (const id of oldIds) try { await deleteShift(id); } catch { }
+            // 1. Borra los registros existentes
+            for (const id of oldIds) {
+                try {
+                    await deleteShift(id);
+                } catch (e) {
+                    console.error("Fallo al borrar ID:", id, e);
+                }
+            }
 
+            // 2. Crea los nuevos registros
             const selected = document.querySelectorAll('#shiftOptionsContainer button.selected-shift');
             for (const b of selected) {
-                await createShift({ date, name: b.dataset.name });
+                try {
+                    await createShift({ date, name: b.dataset.name });
+                } catch (e) {
+                    console.error("Fallo al crear turno:", b.dataset.name, e);
+                }
             }
 
             await loadShifts();
@@ -420,7 +449,13 @@
 
         async function deleteDayShifts() {
             const ids = JSON.parse(shiftForm.dataset.existingIds || "[]");
-            for (const id of ids) try { await deleteShift(id); } catch { }
+            for (const id of ids) {
+                try {
+                    await deleteShift(id);
+                } catch (e) {
+                    console.error("Fallo al borrar ID:", id, e);
+                }
+            }
             await loadShifts();
             closeModal();
         }
