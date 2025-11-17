@@ -1,15 +1,24 @@
-import express from 'express';
-import cors from 'cors';
-import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
+import express from "express";
+import cors from "cors";
+import mysql from "mysql2/promise";
+import dotenv from "dotenv";
 
-dotenv.config(); // cargar .env
+dotenv.config(); // Cargar .env
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Conexión MySQL
+// Configuración SSL
+const SSL_CONFIG =
+    process.env.DB_SSL === "true"
+        ? {
+            ca: process.env.DB_CA,
+            rejectUnauthorized: true,
+        }
+        : false;
+
+// Crear pool de conexiones
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
@@ -18,34 +27,62 @@ const pool = mysql.createPool({
     port: process.env.DB_PORT,
     waitForConnections: true,
     connectionLimit: 10,
-    ssl: process.env.DB_SSL === "true"
-        ? { ca: process.env.DB_CA, rejectUnauthorized: true }
-        : false
-
+    ssl: SSL_CONFIG,
 });
+
+// =====================
+//     RUTAS API
+// =====================
 
 // Obtener todos los turnos
-app.get('/shifts', async (req, res) => {
-    const [rows] = await pool.query('SELECT * FROM shifts ORDER BY date');
-    res.json({ items: rows });
+app.get("/shifts", async (req, res) => {
+    try {
+        const [rows] = await pool.query("SELECT * FROM shifts ORDER BY date");
+        res.json({ items: rows });
+    } catch (err) {
+        console.error("Error al obtener turnos:", err);
+        res.status(500).json({ error: "Error interno del servidor" });
+    }
 });
 
-// Crear turno
-app.post('/shifts', async (req, res) => {
-    const { date, name } = req.body;
-    const [result] = await pool.query(
-        'INSERT INTO shifts(date, name) VALUES (?, ?)',
-        [date, name]
-    );
-    const [row] = await pool.query('SELECT * FROM shifts WHERE id = ?', [result.insertId]);
-    res.json(row[0]);
+// Crear un turno
+app.post("/shifts", async (req, res) => {
+    try {
+        const { date, name } = req.body;
+
+        const [result] = await pool.query(
+            "INSERT INTO shifts(date, name) VALUES (?, ?)",
+            [date, name]
+        );
+
+        const [row] = await pool.query("SELECT * FROM shifts WHERE id = ?", [
+            result.insertId,
+        ]);
+
+        res.json(row[0]);
+    } catch (err) {
+        console.error("Error al crear turno:", err);
+        res.status(500).json({ error: "Error interno del servidor" });
+    }
 });
 
-// Borrar turno
-app.delete('/shifts/:id', async (req, res) => {
-    await pool.query('DELETE FROM shifts WHERE id = ?', [req.params.id]);
-    res.sendStatus(200);
+// Borrar un turno
+app.delete("/shifts/:id", async (req, res) => {
+    try {
+        await pool.query("DELETE FROM shifts WHERE id = ?", [req.params.id]);
+        res.sendStatus(200);
+    } catch (err) {
+        console.error("Error al borrar turno:", err);
+        res.status(500).json({ error: "Error interno del servidor" });
+    }
 });
+
+// =====================
+//     INICIAR SERVIDOR
+// =====================
 
 const PORT = process.env.PORT || 8090;
-app.listen(PORT, () => console.log(`Backend corriendo en puerto ${PORT}`));
+
+app.listen(PORT, () => {
+    console.log(`Backend corriendo en puerto ${PORT}`);
+});
