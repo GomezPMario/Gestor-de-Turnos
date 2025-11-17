@@ -47,13 +47,14 @@ async function setupDatabase() {
 
         // ... (Resto del código para crear la tabla 'shifts') ...
         const createTableQuery = `
-            CREATE TABLE IF NOT EXISTS shifts (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                date DATE NOT NULL,
-                name VARCHAR(100) NOT NULL,
-                INDEX idx_date (date)
-            );
-        `;
+            CREATE TABLE IF NOT EXISTS shifts (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                date DATE NOT NULL,
+                name VARCHAR(100) NOT NULL,
+                INDEX idx_date (date)
+            );
+        `;
+
         await pool.query(createTableQuery);
         console.log('Tabla "shifts" lista.');
 

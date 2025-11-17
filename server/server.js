@@ -2,7 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
-import express from 'express';
 
 dotenv.config(); // cargar .env
 
@@ -19,7 +18,10 @@ const pool = mysql.createPool({
     port: process.env.DB_PORT,
     waitForConnections: true,
     connectionLimit: 10,
-    ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: true } : false
+    ssl: process.env.DB_SSL === "true"
+        ? { ca: process.env.DB_CA, rejectUnauthorized: true }
+        : false
+
 });
 
 // Obtener todos los turnos
