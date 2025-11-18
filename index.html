@@ -205,6 +205,17 @@
             return `${y}-${m}-${d}`;
         }
 
+        // Convierte YYYY-MM-DD → DD-MM-YYYY
+        function formatDateDisplay(isoDate) {
+            const [y, m, d] = isoDate.split("-");
+            return `${d}-${m}-${y}`;
+        }
+
+        function formatDateForAPI(displayDate) {
+            const [d, m, y] = displayDate.split("-");
+            return `${y}-${m}-${d}`;
+        }
+
         /* ---------- CONFIG ------------- */
         const API_BASE = "https://gestor-de-turnos-kp3t.onrender.com";
         const API_URL = `${API_BASE}/shifts`;
@@ -480,7 +491,7 @@
             modal.classList.remove('hidden');
             shiftForm.reset();
 
-            shiftDateInput.value = dateString;
+            shiftDateInput.value = formatDateDisplay(dateString); 
 
             const ids = dayShifts.map(s => s.id);
             shiftForm.dataset.existingIds = JSON.stringify(ids);
@@ -510,7 +521,7 @@
 
         async function saveShift(e) {
             e.preventDefault();
-            const date = shiftDateInput.value;
+            const date = formatDateForAPI(shiftDateInput.value);
             const oldIds = JSON.parse(shiftForm.dataset.existingIds || "[]");
 
             for (const id of oldIds) {
