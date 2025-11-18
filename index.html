@@ -423,7 +423,7 @@
                 const disp = getShiftDisplay(dayShifts[0].name);
                 const shiftEl = document.createElement('div');
                 shiftEl.className =
-                    `w-full h-full flex items-center justify-center font-bold text-2xl`;
+                    `w-full h-full flex items-center justify-center font-bold text-base md:text-lg`;
                 shiftEl.setAttribute("style", disp.customStyle);
                 shiftEl.textContent = disp.text;
                 shiftsContainer.appendChild(shiftEl);
@@ -432,7 +432,7 @@
                     const disp = getShiftDisplay(shift.name);
                     const shiftEl = document.createElement('div');
                     shiftEl.className =
-                        `w-full h-1/2 flex items-center justify-center font-bold text-lg`;
+                        `w-full h-1/2 flex items-center justify-center font-bold text-sm md:text-base`;
                     shiftEl.setAttribute("style", disp.customStyle);
                     shiftEl.textContent = disp.text;
                     shiftsContainer.appendChild(shiftEl);
@@ -444,7 +444,7 @@
                     const disp = getShiftDisplay(shift.name);
                     const shiftEl = document.createElement('div');
                     shiftEl.className =
-                        `rounded p-1 text-center font-medium`;
+                        `rounded p-1 text-center font-medium text-xs md:text-sm`;
                     shiftEl.setAttribute("style", disp.customStyle);
                     shiftEl.textContent = disp.text;
                     shiftsContainer.appendChild(shiftEl);
