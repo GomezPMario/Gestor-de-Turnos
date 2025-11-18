@@ -37,8 +37,16 @@ const pool = mysql.createPool({
 // Obtener todos los turnos
 app.get("/shifts", async (req, res) => {
     try {
-        const [rows] = await pool.query("SELECT * FROM shifts ORDER BY date");
+        const [rows] = await pool.query(`
+            SELECT 
+                id,
+                DATE_FORMAT(date, "%Y-%m-%d") AS date,
+                name
+            FROM shifts
+            ORDER BY date
+        `);
         res.json({ items: rows });
+
     } catch (err) {
         console.error("Error al obtener turnos:", err);
         res.status(500).json({ error: "Error interno del servidor" });
