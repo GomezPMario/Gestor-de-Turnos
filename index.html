@@ -337,13 +337,61 @@
 
         function getShiftDisplay(name) {
             const n = name.toLowerCase();
-            if (n.includes("mañana")) return { text: "M", colorClasses: "bg-yellow-400 text-black" };
-            if (n.includes("tarde")) return { text: "T", colorClasses: "bg-rose-400 text-black" };
-            if (n.includes("noche")) return { text: "N", colorClasses: "bg-blue-400 text-black" };
-            if (n.includes("central")) return { text: "C", colorClasses: "bg-sky-500 text-black" };
-            if (n.includes("vacaciones")) return { text: "Vac", colorClasses: "bg-orange-400 text-black" };
-            if (n.includes("libre")) return { text: "Libre", colorClasses: "bg-gray-500 text-white" };
-            return { text: name, colorClasses: "bg-gray-300 text-black" };
+
+            if (n.includes("mañana")) {
+                return {
+                    text: "M",
+                    colorClasses: "",
+                    customStyle: "background:#FFF699; color:#71685C;"
+                };
+            }
+
+            if (n.includes("tarde")) {
+                return {
+                    text: "T",
+                    colorClasses: "",
+                    customStyle: "background:#F499C2; color:#6A0A34;"
+                };
+            }
+
+            if (n.includes("noche")) {
+                return {
+                    text: "N",
+                    colorClasses: "",
+                    customStyle: "background:#7DCCC9; color:#096263;"
+                };
+            }
+
+            if (n.includes("central")) {
+                return {
+                    text: "C",
+                    colorClasses: "",
+                    customStyle: "background:#6ECFF6; color:#393578;"
+                };
+            }
+
+            if (n.includes("libre")) {
+                return {
+                    text: "Libre",
+                    colorClasses: "",
+                    customStyle: "background:#999999; color:#F8F8F8;"
+                };
+            }
+
+            if (n.includes("vacaciones")) {
+                return {
+                    text: "Vac",
+                    colorClasses: "",
+                    customStyle: "background:#F6977A; color:#7D210F;"
+                };
+            }
+
+            // fallback
+            return {
+                text: name,
+                colorClasses: "bg-gray-300 text-black",
+                customStyle: ""
+            };
         }
 
         function createDayCell(year, month, day, isOtherMonth = false) {
@@ -375,7 +423,8 @@
                 const disp = getShiftDisplay(dayShifts[0].name);
                 const shiftEl = document.createElement('div');
                 shiftEl.className =
-                    `w-full h-full flex items-center justify-center font-bold text-2xl ${disp.colorClasses}`;
+                    `w-full h-full flex items-center justify-center font-bold text-2xl`;
+                shiftEl.setAttribute("style", disp.customStyle);
                 shiftEl.textContent = disp.text;
                 shiftsContainer.appendChild(shiftEl);
             } else if (dayShifts.length === 2) {
@@ -383,7 +432,8 @@
                     const disp = getShiftDisplay(shift.name);
                     const shiftEl = document.createElement('div');
                     shiftEl.className =
-                        `w-full h-1/2 flex items-center justify-center font-bold text-lg ${disp.colorClasses}`;
+                        `w-full h-1/2 flex items-center justify-center font-bold text-lg`;
+                    shiftEl.setAttribute("style", disp.customStyle);
                     shiftEl.textContent = disp.text;
                     shiftsContainer.appendChild(shiftEl);
                 });
@@ -394,7 +444,8 @@
                     const disp = getShiftDisplay(shift.name);
                     const shiftEl = document.createElement('div');
                     shiftEl.className =
-                        `rounded p-1 text-center font-medium ${disp.colorClasses}`;
+                        `rounded p-1 text-center font-medium`;
+                    shiftEl.setAttribute("style", disp.customStyle);
                     shiftEl.textContent = disp.text;
                     shiftsContainer.appendChild(shiftEl);
                 });
