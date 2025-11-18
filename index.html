@@ -180,8 +180,19 @@
     </div>
 
     <script>
+        /* --------------------------------------------------------
+           🔧 FUNCIONES PARA ARREGLAR EL PROBLEMA DE LAS FECHAS
+           -------------------------------------------------------- */
+
+        // Formatea fechas en YYYY-MM-DD sin usar UTC (solución al bug del "día anterior")
+        function formatDateLocal(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
         /* ---------- CONFIG ------------- */
-        // URL de la API (Mantenida sin cambios según tu petición)
         const API_BASE = "https://gestor-de-turnos-kp3t.onrender.com";
         const API_URL = `${API_BASE}/shifts`;
 
@@ -220,12 +231,13 @@
                 await loadShifts();
                 showApp();
                 renderCalendar();
-                // Actualiza cada 5 segundos para ver cambios de otros usuarios
+
                 setInterval(loadShifts, 5000);
 
             } catch (err) {
                 console.error("Init error:", err);
-                loadingSpinner.innerText = "Error al cargar la app. Revisa consola. Asegúrate que el backend está corriendo en " + API_BASE;
+                loadingSpinner.innerText =
+                    "Error al cargar la app. Revisa consola. Asegúrate que el backend está corriendo en " + API_BASE;
             }
         }
 
@@ -238,12 +250,15 @@
                 }
 
                 const data = await res.json();
-                allShifts = data.items.map(i => ({ id: i.id, date: i.date, name: i.name }));
+                allShifts = data.items.map(i => ({
+                    id: i.id,
+                    date: i.date,
+                    name: i.name
+                }));
+
                 renderCalendar();
             } catch (err) {
                 console.error("Error al cargar datos del servidor:", err);
-                // Si falla, al menos intentamos renderizar lo que tengamos para no bloquear la UI
-                // Pero el error se propaga para que initApp muestre el mensaje de fallo
                 throw err;
             }
         }
@@ -254,6 +269,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(record)
             });
+
             if (!res.ok) throw new Error("Fallo al crear turno");
             return res.json();
         }
@@ -263,6 +279,10 @@
             if (!res.ok) throw new Error("Fallo al borrar turno");
             return true;
         }
+
+        /* --------------------------------------------------------
+           🔥 CALENDARIO (ya sin errores de fechas)
+           -------------------------------------------------------- */
 
         function renderCalendar() {
             const year = currentDate.getFullYear();
@@ -284,7 +304,6 @@
             });
 
             const firstDay = new Date(year, month, 1);
-            // Corrige: 0 (domingo) a 6, el resto a día-1 (lunes=0)
             let dayOfWeek = firstDay.getDay();
             let startOffset = (dayOfWeek === 0) ? 6 : dayOfWeek - 1;
 
@@ -304,14 +323,14 @@
                 calendarGrid.appendChild(createDayCell(year, month, day, false));
             }
 
-            const totalCellsRendered = startOffset + daysInMonth;
-            const cellsToFill = 42 - totalCellsRendered;
+            const totalCells = startOffset + daysInMonth;
+            const remaining = 42 - totalCells;
 
             const nextMonth = new Date(year, month + 1, 1);
             const nextYear = nextMonth.getFullYear();
             const nextMonthNum = nextMonth.getMonth();
 
-            for (let day = 1; day <= cellsToFill; day++) {
+            for (let day = 1; day <= remaining; day++) {
                 calendarGrid.appendChild(createDayCell(nextYear, nextMonthNum, day, true));
             }
         }
@@ -329,8 +348,9 @@
 
         function createDayCell(year, month, day, isOtherMonth = false) {
             const cell = document.createElement('div');
+
             const date = new Date(year, month, day);
-            const dateString = date.toISOString().split('T')[0];
+            const dateString = formatDateLocal(date);  // 🔥 FIX DEL PROBLEMA
 
             cell.className =
                 "border border-gray-200 relative hover:bg-blue-50 cursor-pointer transition-colors flex flex-col";
@@ -368,11 +388,13 @@
                     shiftsContainer.appendChild(shiftEl);
                 });
             } else if (dayShifts.length > 2) {
-                shiftsContainer.className = "flex-1 overflow-y-auto p-1 text-xs space-y-1";
+                shiftsContainer.className =
+                    "flex-1 overflow-y-auto p-1 text-xs space-y-1";
                 dayShifts.forEach(shift => {
                     const disp = getShiftDisplay(shift.name);
                     const shiftEl = document.createElement('div');
-                    shiftEl.className = `rounded p-1 text-center font-medium ${disp.colorClasses}`;
+                    shiftEl.className =
+                        `rounded p-1 text-center font-medium ${disp.colorClasses}`;
                     shiftEl.textContent = disp.text;
                     shiftsContainer.appendChild(shiftEl);
                 });
@@ -387,23 +409,20 @@
         function openModal(dateString, dayShifts = []) {
             modal.classList.remove('hidden');
             shiftForm.reset();
+
             shiftDateInput.value = dateString;
 
             const ids = dayShifts.map(s => s.id);
-            // Guarda los IDs para saber qué borrar al guardar cambios
             shiftForm.dataset.existingIds = JSON.stringify(ids);
 
-            // Limpiar selección previa
             document.querySelectorAll('#shiftOptionsContainer button')
                 .forEach(b => b.classList.remove('selected-shift'));
 
-            // Pre-selecciona los turnos guardados en la DB
             dayShifts.forEach(s => {
                 const btn = document.querySelector(`#shiftOptionsContainer button[data-name="${s.name}"]`);
                 if (btn) btn.classList.add('selected-shift');
             });
 
-            // Muestra/Oculta el botón de limpiar
             deleteButton.classList.toggle('hidden', ids.length === 0);
         }
 
@@ -424,23 +443,15 @@
             const date = shiftDateInput.value;
             const oldIds = JSON.parse(shiftForm.dataset.existingIds || "[]");
 
-            // 1. Borra los registros existentes
             for (const id of oldIds) {
-                try {
-                    await deleteShift(id);
-                } catch (e) {
-                    console.error("Fallo al borrar ID:", id, e);
-                }
+                try { await deleteShift(id); } catch (e) { }
             }
 
-            // 2. Crea los nuevos registros
             const selected = document.querySelectorAll('#shiftOptionsContainer button.selected-shift');
             for (const b of selected) {
                 try {
                     await createShift({ date, name: b.dataset.name });
-                } catch (e) {
-                    console.error("Fallo al crear turno:", b.dataset.name, e);
-                }
+                } catch (e) { }
             }
 
             await loadShifts();
@@ -450,11 +461,7 @@
         async function deleteDayShifts() {
             const ids = JSON.parse(shiftForm.dataset.existingIds || "[]");
             for (const id of ids) {
-                try {
-                    await deleteShift(id);
-                } catch (e) {
-                    console.error("Fallo al borrar ID:", id, e);
-                }
+                try { await deleteShift(id); } catch (e) { }
             }
             await loadShifts();
             closeModal();
@@ -465,6 +472,7 @@
             renderCalendar();
         }
     </script>
+
 </body>
 
 </html>
