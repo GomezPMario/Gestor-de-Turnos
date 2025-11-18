@@ -154,8 +154,8 @@
                 <div class="p-6 space-y-4">
                     <div>
                         <label for="shiftDate" class="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
-                        <input type="date" id="shiftDate" name="shiftDate" readonly
-                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 focus:outline-none">
+                    <input type="text" id="shiftDate" name="shiftDate" readonly aria-readonly="true" tabindex="-1"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 focus:outline-none">
                     </div>
 
                     <div>
@@ -240,6 +240,12 @@
                 shiftForm.addEventListener('submit', saveShift);
                 deleteButton.addEventListener('click', deleteDayShifts);
                 setupOptionButtons();
+
+                // Evitar interacción accidental con el campo de fecha (extra layer)
+                shiftDateInput.addEventListener('focus', (e) => { e.preventDefault(); shiftDateInput.blur(); });
+                shiftDateInput.addEventListener('mousedown', (e) => { e.preventDefault(); });
+                shiftDateInput.addEventListener('touchstart', (e) => { e.preventDefault(); });
+                shiftDateInput.addEventListener('click', (e) => { e.preventDefault(); });
 
                 await loadShifts();
                 showApp();
