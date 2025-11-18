@@ -40,7 +40,7 @@ app.get("/shifts", async (req, res) => {
         const [rows] = await pool.query(`
             SELECT 
                 id,
-                DATE_FORMAT(date, "%Y-%m-%d") AS date,
+                DATE_FORMAT(date, '%Y-%m-%d') AS date,
                 name
             FROM shifts
             ORDER BY date
