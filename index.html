@@ -64,6 +64,11 @@
             padding-left: 4px; /* pequeño margen para que no toque el borde */
         }
 
+        /* Días que no pertenecen al mes actual */
+        .other-month {
+            opacity: 0.35;
+        }
+
         /* 📌 Calendario SIN alturas fijas */
         /* Las celdas se adaptan perfectamente al alto */
         #calendarGrid>div {
@@ -476,6 +481,13 @@
                 "flex-col"
             );
 
+            /* 🎯 Días de otros meses más apagados */
+            if (isOtherMonth) {
+                cell.classList.add("bg-gray-100", "other-month");
+            } else {
+                cell.classList.add("bg-white");
+            }
+
             const today = new Date();
             const isToday =
                 year === today.getFullYear() &&
@@ -487,16 +499,38 @@
             dayNumber.textContent = day;
 
             if (isToday && !isOtherMonth) {
-                dayNumber.classList.add("today-number");   // ← círculo solo en el número
+                dayNumber.classList.add("today-number");
             }
 
-            if (isOtherMonth) {
-                cell.classList.add('bg-gray-100');
-                dayNumber.classList.add('text-gray-400');
-            } else {
-                cell.classList.add('bg-white');
+            /* 🧩 Contenedor del número alineado a la izquierda */
+            const numberWrapper = document.createElement('div');
+            numberWrapper.className = "day-number-wrapper";
+            numberWrapper.appendChild(dayNumber);
+
+            /* ------------------------------
+                🟥 BORDES NEGROS DEL MES REAL
+                ------------------------------ */
+
+            const weekday = date.getDay() === 0 ? 7 : date.getDay(); // L=1 … D=7
+
+            if (!isOtherMonth) {
+                // Lunes → borde izquierdo
+                if (weekday === 1) cell.style.borderLeft = "3px solid black";
+
+                // Domingo → borde derecho
+                if (weekday === 7) cell.style.borderRight = "3px solid black";
+
+                // Primer día del mes → borde superior
+                if (day === 1) cell.style.borderTop = "3px solid black";
+
+                // Último día del mes → borde inferior
+                const lastDay = new Date(year, month + 1, 0).getDate();
+                if (day === lastDay) cell.style.borderBottom = "3px solid black";
             }
 
+            /* ------------------------------
+                🟦 TURNOS
+                ------------------------------ */
             const shiftsContainer = document.createElement('div');
             shiftsContainer.className = "flex-1 flex flex-col";
 
@@ -532,10 +566,6 @@
                 });
             }
 
-            const numberWrapper = document.createElement('div');
-            numberWrapper.className = "day-number-wrapper";
-            numberWrapper.appendChild(dayNumber);
-
             cell.appendChild(numberWrapper);
             cell.appendChild(shiftsContainer);
 
@@ -543,8 +573,6 @@
 
             return cell;
         }
-
-
 
         function openModal(dateString, dayShifts = []) {
             modal.classList.remove('hidden');
