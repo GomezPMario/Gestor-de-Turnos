@@ -46,9 +46,22 @@
         }
 
         /* 🔴 Estilo del día actual */
-        .today-cell {
-            border: 2px solid red !important;
+        .today-number {
+            border: 2px solid red;
             border-radius: 50%;
+            padding: 2px 6px;
+            /* ajusta el círculo */
+            display: inline-block;
+            line-height: 1;
+        }
+
+        .day-number-wrapper {
+            display: flex;
+            justify-content: flex-start; /* ⬅️ alinea el número a la izquierda */
+            align-items: center;
+            height: 22px;
+            margin-top: 2px;
+            padding-left: 4px; /* pequeño margen para que no toque el borde */
         }
 
         /* 📌 Calendario SIN alturas fijas */
@@ -92,7 +105,7 @@
                 display: block;
                 text-align: center;
             }
-    }
+        }
     </style>
 </head>
 
@@ -160,8 +173,8 @@
                 <div class="p-6 space-y-4">
                     <div>
                         <label for="shiftDate" class="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
-                    <input type="text" id="shiftDate" name="shiftDate" readonly aria-readonly="true" tabindex="-1"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 focus:outline-none">
+                        <input type="text" id="shiftDate" name="shiftDate" readonly aria-readonly="true" tabindex="-1"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 focus:outline-none">
                     </div>
 
                     <div>
@@ -434,25 +447,32 @@
             const cell = document.createElement('div');
 
             const date = new Date(year, month, day);
-            const dateString = formatDateLocal(date);  // 🔥 FIX DEL PROBLEMA
+            const dateString = formatDateLocal(date);
 
-            // 🔴 MARCAR DÍA ACTUAL
+            cell.classList.add(
+                "border",
+                "border-gray-200",
+                "relative",
+                "hover:bg-blue-50",
+                "cursor-pointer",
+                "transition-colors",
+                "flex",
+                "flex-col"
+            );
+
             const today = new Date();
             const isToday =
                 year === today.getFullYear() &&
                 month === today.getMonth() &&
                 day === today.getDate();
 
-            if (isToday && !isOtherMonth) {
-                cell.classList.add("today-cell");
-            }
-
-            cell.className =
-                "border border-gray-200 relative hover:bg-blue-50 cursor-pointer transition-colors flex flex-col";
-
             const dayNumber = document.createElement('span');
-            dayNumber.className = "font-medium text-sm p-1";
+            dayNumber.className = "font-medium text-sm";
             dayNumber.textContent = day;
+
+            if (isToday && !isOtherMonth) {
+                dayNumber.classList.add("today-number");   // ← círculo solo en el número
+            }
 
             if (isOtherMonth) {
                 cell.classList.add('bg-gray-100');
@@ -469,46 +489,52 @@
             if (dayShifts.length === 1) {
                 const disp = getShiftDisplay(dayShifts[0].name);
                 const shiftEl = document.createElement('div');
-                shiftEl.className =
-                    `w-full h-full flex items-center justify-center font-bold text-base md:text-lg`;
+                shiftEl.className = `w-full h-full flex items-center justify-center font-bold text-base md:text-lg`;
                 shiftEl.setAttribute("style", disp.customStyle);
                 shiftEl.textContent = disp.text;
                 shiftsContainer.appendChild(shiftEl);
+
             } else if (dayShifts.length === 2) {
                 dayShifts.forEach(shift => {
                     const disp = getShiftDisplay(shift.name);
                     const shiftEl = document.createElement('div');
-                    shiftEl.className =
-                        `w-full h-1/2 flex items-center justify-center font-bold text-sm md:text-base`;
+                    shiftEl.className = `w-full h-1/2 flex items-center justify-center font-bold text-sm md:text-base`;
                     shiftEl.setAttribute("style", disp.customStyle);
                     shiftEl.textContent = disp.text;
                     shiftsContainer.appendChild(shiftEl);
                 });
+
             } else if (dayShifts.length > 2) {
-                shiftsContainer.className =
-                    "flex-1 overflow-y-auto p-1 text-xs space-y-1";
+                shiftsContainer.className = "flex-1 overflow-y-auto p-1 text-xs space-y-1";
                 dayShifts.forEach(shift => {
                     const disp = getShiftDisplay(shift.name);
                     const shiftEl = document.createElement('div');
-                    shiftEl.className =
-                        `rounded p-1 text-center font-medium text-xs md:text-sm`;
+                    shiftEl.className = `rounded p-1 text-center font-medium text-xs md:text-sm`;
                     shiftEl.setAttribute("style", disp.customStyle);
                     shiftEl.textContent = disp.text;
                     shiftsContainer.appendChild(shiftEl);
                 });
             }
 
-            cell.appendChild(dayNumber);
+            const numberWrapper = document.createElement('div');
+            numberWrapper.className = "day-number-wrapper";
+            numberWrapper.appendChild(dayNumber);
+
+            cell.appendChild(numberWrapper);
             cell.appendChild(shiftsContainer);
+
             cell.addEventListener('click', () => openModal(dateString, dayShifts));
+
             return cell;
         }
+
+
 
         function openModal(dateString, dayShifts = []) {
             modal.classList.remove('hidden');
             shiftForm.reset();
 
-            shiftDateInput.value = formatDateDisplay(dateString); 
+            shiftDateInput.value = formatDateDisplay(dateString);
 
             const ids = dayShifts.map(s => s.id);
             shiftForm.dataset.existingIds = JSON.stringify(ids);
