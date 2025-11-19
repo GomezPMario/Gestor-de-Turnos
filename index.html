@@ -45,6 +45,12 @@
             /* todas las filas misma altura */
         }
 
+        /* 🔴 Estilo del día actual */
+        .today-cell {
+            border: 2px solid red !important;
+            border-radius: 50%;
+        }
+
         /* 📌 Calendario SIN alturas fijas */
         /* Las celdas se adaptan perfectamente al alto */
         #calendarGrid>div {
@@ -429,6 +435,17 @@
 
             const date = new Date(year, month, day);
             const dateString = formatDateLocal(date);  // 🔥 FIX DEL PROBLEMA
+
+            // 🔴 MARCAR DÍA ACTUAL
+            const today = new Date();
+            const isToday =
+                year === today.getFullYear() &&
+                month === today.getMonth() &&
+                day === today.getDate();
+
+            if (isToday && !isOtherMonth) {
+                cell.classList.add("today-cell");
+            }
 
             cell.className =
                 "border border-gray-200 relative hover:bg-blue-50 cursor-pointer transition-colors flex flex-col";
