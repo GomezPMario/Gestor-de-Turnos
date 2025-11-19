@@ -127,7 +127,9 @@
     <div id="appContent" class="hidden w-full h-full flex flex-col">
 
         <header class="flex items-center justify-between px-4 py-2 border-b border-gray-300 flex-none">
-            <h2 class="text-2xl font-bold text-blue-700">Mario</h2>
+            <!-- <h2 class="text-2xl font-bold text-blue-700">Mario</h2> -->
+            <img src="assets/images/AWS.png" alt="Logo" class="h-8 w-auto object-contain">
+
 
             <div class="flex items-center space-x-2">
                 <button id="prevMonth" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
@@ -180,7 +182,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Seleccionar Turno(s)</label>
                         <div id="shiftOptionsContainer" class="grid grid-cols-3 gap-2">
-                            <button type="button" data-name="Mañana"
+                            <!-- <button type="button" data-name="Mañana"
                                 class="p-3 border-2 border-gray-300 rounded-lg text-center font-bold bg-yellow-400 text-black hover:bg-yellow-500">M</button>
                             <button type="button" data-name="Tarde"
                                 class="p-3 border-2 border-gray-300 rounded-lg text-center font-bold bg-rose-400 text-black hover:bg-rose-500">T</button>
@@ -191,7 +193,19 @@
                             <button type="button" data-name="Vacaciones"
                                 class="p-3 border-2 border-gray-300 rounded-lg text-center font-bold bg-orange-400 text-black hover:bg-orange-500">Vac</button>
                             <button type="button" data-name="Libre"
-                                class="p-3 border-2 border-gray-300 rounded-lg text-center font-medium bg-gray-500 text-white hover:bg-gray-600">Libre</button>
+                                class="p-3 border-2 border-gray-300 rounded-lg text-center font-medium bg-gray-500 text-white hover:bg-gray-600">Libre</button> -->
+                                <button type="button" data-name="Mañana" class="shift-btn p-3 border-2 rounded-lg font-bold">M</button>
+                                
+                                <button type="button" data-name="Tarde" class="shift-btn p-3 border-2 rounded-lg font-bold">T</button>
+                                
+                                <button type="button" data-name="Noche" class="shift-btn p-3 border-2 rounded-lg font-bold">N</button>
+                                
+                                <button type="button" data-name="Central" class="shift-btn p-3 border-2 rounded-lg font-bold">C</button>
+                                
+                                <button type="button" data-name="Vacaciones" class="shift-btn p-3 border-2 rounded-lg font-bold">Vac</button>
+                                
+                                <button type="button" data-name="Libre" class="shift-btn p-3 border-2 rounded-lg font-medium">Libre</button>
+
                         </div>
                     </div>
                 </div>
@@ -270,6 +284,8 @@
                 shiftForm.addEventListener('submit', saveShift);
                 deleteButton.addEventListener('click', deleteDayShifts);
                 setupOptionButtons();
+
+                applyShiftColorsToButtons();
 
                 // Evitar interacción accidental con el campo de fecha (extra layer)
                 shiftDateInput.addEventListener('focus', (e) => { e.preventDefault(); shiftDateInput.blur(); });
@@ -561,6 +577,14 @@
                 if (btn) btn.classList.toggle('selected-shift');
             });
         }
+
+        function applyShiftColorsToButtons() {
+                document.querySelectorAll(".shift-btn").forEach(btn => {
+                    const name = btn.dataset.name;
+                    const disp = getShiftDisplay(name); // ya devuelve los colores correctos
+                    btn.setAttribute("style", disp.customStyle);
+                });
+            }
 
         async function saveShift(e) {
             e.preventDefault();
