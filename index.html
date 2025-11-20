@@ -261,6 +261,7 @@
         /* ---------- Estado y DOM ---------- */
         let allShifts = [];
         let currentDate = new Date();
+        let globalDaysInMonth = 0;
 
         const monthYearDisplay = document.getElementById('monthYear');
         const calendarGrid = document.getElementById('calendarGrid');
@@ -354,56 +355,107 @@
            🔥 CALENDARIO (ya sin errores de fechas)
            -------------------------------------------------------- */
 
-        function renderCalendar() {
-            const year = currentDate.getFullYear();
-            const month = currentDate.getMonth();
+    function renderCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
 
-            monthYearDisplay.textContent = new Date(year, month).toLocaleDateString('es-ES', {
-                month: 'long',
-                year: 'numeric'
-            });
+        monthYearDisplay.textContent = new Date(year, month).toLocaleDateString('es-ES', {
+            month: 'long',
+            year: 'numeric'
+        });
 
-            calendarGrid.innerHTML = '';
+        calendarGrid.innerHTML = '';
 
-            const weekDays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-            weekDays.forEach(day => {
-                const dayEl = document.createElement('div');
-                dayEl.className = "text-center font-semibold text-gray-600 text-sm";
-                dayEl.textContent = day;
-                calendarGrid.appendChild(dayEl);
-            });
+        /* --------------------------------------------
+           1) Cabecera de días de la semana
+        -------------------------------------------- */
+        const weekDays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+        weekDays.forEach(day => {
+            const cell = document.createElement('div');
+            cell.className = "text-center font-semibold text-gray-600 text-sm";
+            cell.textContent = day;
+            calendarGrid.appendChild(cell);
+        });
 
-            const firstDay = new Date(year, month, 1);
-            let dayOfWeek = firstDay.getDay();
-            let startOffset = (dayOfWeek === 0) ? 6 : dayOfWeek - 1;
+        /* --------------------------------------------
+           2) Cálculo de offsets y total días
+        -------------------------------------------- */
+        const firstDay = new Date(year, month, 1);
+        let wd = firstDay.getDay();
+        const startOffset = wd === 0 ? 6 : wd - 1;
+        const firstDayIndex = startOffset;
 
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
+        globalDaysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInMonth = globalDaysInMonth;
 
-            const prevMonthDate = new Date(year, month, 0);
-            const daysInPrevMonth = prevMonthDate.getDate();
-            const prevYear = prevMonthDate.getFullYear();
-            const prevMonthNum = prevMonthDate.getMonth();
+        const lastIndexOfMonth = firstDayIndex + daysInMonth - 1;
 
-            for (let i = 0; i < startOffset; i++) {
-                const day = daysInPrevMonth - startOffset + 1 + i;
-                calendarGrid.appendChild(createDayCell(prevYear, prevMonthNum, day, true));
-            }
+        const prevMonth = new Date(year, month, 0);
+        const daysInPrevMonth = prevMonth.getDate();
+        const prevYear = prevMonth.getFullYear();
+        const prevMonthNum = prevMonth.getMonth();
 
-            for (let day = 1; day <= daysInMonth; day++) {
-                calendarGrid.appendChild(createDayCell(year, month, day, false));
-            }
+        const nextMonth = new Date(year, month + 1, 1);
+        const nextYear = nextMonth.getFullYear();
+        const nextMonthNum = nextMonth.getMonth();
 
-            const totalCells = startOffset + daysInMonth;
-            const remaining = 42 - totalCells;
+        /* --------------------------------------------
+           3) Índice REAL para bordes negros
+        -------------------------------------------- */
+        let realIndex = 0;
 
-            const nextMonth = new Date(year, month + 1, 1);
-            const nextYear = nextMonth.getFullYear();
-            const nextMonthNum = nextMonth.getMonth();
-
-            for (let day = 1; day <= remaining; day++) {
-                calendarGrid.appendChild(createDayCell(nextYear, nextMonthNum, day, true));
-            }
+        /* --------------------------------------------
+           4) Días del mes anterior (sin realIndex)
+        -------------------------------------------- */
+        for (let i = 0; i < startOffset; i++) {
+            const day = daysInPrevMonth - startOffset + 1 + i;
+            calendarGrid.appendChild(createDayCell(prevYear, prevMonthNum, day, true, -1));
         }
+
+        /* --------------------------------------------
+           5) Días del mes actual (usan realIndex)
+        -------------------------------------------- */
+        for (let day = 1; day <= daysInMonth; day++) {
+            const cell = createDayCell(year, month, day, false, realIndex);
+            const weekday = new Date(year, month, day).getDay();
+            const lastIndexOfMonth = firstDayIndex + daysInMonth - 1;
+
+            // BORDE SUPERIOR
+            if (day === 1 || (realIndex < 7 && day !== 1)) {
+                cell.style.borderTop = "3px solid black";
+            }
+
+            // BORDE INFERIOR (últimos días con mes siguiente debajo)
+            if (realIndex > lastIndexOfMonth - 7 && day !== daysInMonth) {
+                cell.style.borderBottom = "3px solid black";
+            }
+
+            // Borde del último día del mes
+            if (day === daysInMonth) {
+                cell.style.borderBottom = "3px solid black";
+                cell.style.borderRight = "3px solid black";
+            }
+
+            // BORDES LATERALES
+            if (weekday === 1 || day === 1) cell.style.borderLeft = "3px solid black";
+            if (weekday === 0) cell.style.borderRight = "3px solid black";
+
+
+            calendarGrid.appendChild(cell);
+            realIndex++;
+        }
+
+
+        /* --------------------------------------------
+           6) Días del mes siguiente (sin realIndex)
+        -------------------------------------------- */
+        const totalUsed = startOffset + daysInMonth;
+        const remaining = 42 - totalUsed;
+        for (let day = 1; day <= remaining; day++) {
+            calendarGrid.appendChild(createDayCell(nextYear, nextMonthNum, day, true, -1));
+        }
+    }
+
 
         function getShiftDisplay(name) {
             const n = name.toLowerCase();
@@ -464,115 +516,95 @@
             };
         }
 
-        function createDayCell(year, month, day, isOtherMonth = false) {
-            const cell = document.createElement('div');
+    function createDayCell(year, month, day, isOtherMonth = false, realIndex = null) {
+        const cell = document.createElement('div');
+        const date = new Date(year, month, day);
+        const dateString = formatDateLocal(date);
 
-            const date = new Date(year, month, day);
-            const dateString = formatDateLocal(date);
+        cell.classList.add(
+            "border",
+            "border-gray-200",
+            "relative",
+            "hover:bg-blue-50",
+            "cursor-pointer",
+            "transition-colors",
+            "flex",
+            "flex-col"
+        );
 
-            cell.classList.add(
-                "border",
-                "border-gray-200",
-                "relative",
-                "hover:bg-blue-50",
-                "cursor-pointer",
-                "transition-colors",
-                "flex",
-                "flex-col"
-            );
-
-            /* 🎯 Días de otros meses más apagados */
-            if (isOtherMonth) {
-                cell.classList.add("bg-gray-100", "other-month");
-            } else {
-                cell.classList.add("bg-white");
-            }
-
-            const today = new Date();
-            const isToday =
-                year === today.getFullYear() &&
-                month === today.getMonth() &&
-                day === today.getDate();
-
-            const dayNumber = document.createElement('span');
-            dayNumber.className = "font-medium text-sm";
-            dayNumber.textContent = day;
-
-            if (isToday && !isOtherMonth) {
-                dayNumber.classList.add("today-number");
-            }
-
-            /* 🧩 Contenedor del número alineado a la izquierda */
-            const numberWrapper = document.createElement('div');
-            numberWrapper.className = "day-number-wrapper";
-            numberWrapper.appendChild(dayNumber);
-
-            /* ------------------------------
-                🟥 BORDES NEGROS DEL MES REAL
-                ------------------------------ */
-
-            const weekday = date.getDay() === 0 ? 7 : date.getDay(); // L=1 … D=7
-
-            if (!isOtherMonth) {
-                // Lunes → borde izquierdo
-                if (weekday === 1) cell.style.borderLeft = "3px solid black";
-
-                // Domingo → borde derecho
-                if (weekday === 7) cell.style.borderRight = "3px solid black";
-
-                // Primer día del mes → borde superior
-                if (day === 1) cell.style.borderTop = "3px solid black";
-
-                // Último día del mes → borde inferior
-                const lastDay = new Date(year, month + 1, 0).getDate();
-                if (day === lastDay) cell.style.borderBottom = "3px solid black";
-            }
-
-            /* ------------------------------
-                🟦 TURNOS
-                ------------------------------ */
-            const shiftsContainer = document.createElement('div');
-            shiftsContainer.className = "flex-1 flex flex-col";
-
-            const dayShifts = allShifts.filter(s => s.date === dateString);
-
-            if (dayShifts.length === 1) {
-                const disp = getShiftDisplay(dayShifts[0].name);
-                const shiftEl = document.createElement('div');
-                shiftEl.className = `w-full h-full flex items-center justify-center font-bold text-base md:text-lg`;
-                shiftEl.setAttribute("style", disp.customStyle);
-                shiftEl.textContent = disp.text;
-                shiftsContainer.appendChild(shiftEl);
-
-            } else if (dayShifts.length === 2) {
-                dayShifts.forEach(shift => {
-                    const disp = getShiftDisplay(shift.name);
-                    const shiftEl = document.createElement('div');
-                    shiftEl.className = `w-full h-1/2 flex items-center justify-center font-bold text-sm md:text-base`;
-                    shiftEl.setAttribute("style", disp.customStyle);
-                    shiftEl.textContent = disp.text;
-                    shiftsContainer.appendChild(shiftEl);
-                });
-
-            } else if (dayShifts.length > 2) {
-                shiftsContainer.className = "flex-1 overflow-y-auto p-1 text-xs space-y-1";
-                dayShifts.forEach(shift => {
-                    const disp = getShiftDisplay(shift.name);
-                    const shiftEl = document.createElement('div');
-                    shiftEl.className = `rounded p-1 text-center font-medium text-xs md:text-sm`;
-                    shiftEl.setAttribute("style", disp.customStyle);
-                    shiftEl.textContent = disp.text;
-                    shiftsContainer.appendChild(shiftEl);
-                });
-            }
-
-            cell.appendChild(numberWrapper);
-            cell.appendChild(shiftsContainer);
-
-            cell.addEventListener('click', () => openModal(dateString, dayShifts));
-
-            return cell;
+        /* ----------------------------------
+           Estilos para días fuera de mes
+        ---------------------------------- */
+        if (isOtherMonth) {
+            cell.classList.add("bg-gray-100", "opacity-40");
+        } else {
+            cell.classList.add("bg-white");
         }
+
+        /* ----------------------------------
+           Círculo del día actual
+        ---------------------------------- */
+        const today = new Date();
+        const isToday =
+            year === today.getFullYear() &&
+            month === today.getMonth() &&
+            day === today.getDate();
+
+        const dayNum = document.createElement('span');
+        dayNum.className = "font-medium text-sm";
+        dayNum.textContent = day;
+
+        if (isToday && !isOtherMonth) dayNum.classList.add("today-number");
+
+        const wrapper = document.createElement('div');
+        wrapper.className = "day-number-wrapper";
+        wrapper.appendChild(dayNum);
+
+        /* ----------------------------------
+           TURNOS
+        ---------------------------------- */
+        const shiftsContainer = document.createElement('div');
+        shiftsContainer.className = "flex-1 flex flex-col";
+
+        const dayShifts = allShifts.filter(s => s.date === dateString);
+
+        if (dayShifts.length === 1) {
+            const disp = getShiftDisplay(dayShifts[0].name);
+            const el = document.createElement('div');
+            el.className = `w-full h-full flex items-center justify-center font-bold text-base md:text-lg`;
+            el.setAttribute("style", disp.customStyle);
+            el.textContent = disp.text;
+            shiftsContainer.appendChild(el);
+
+        } else if (dayShifts.length === 2) {
+            dayShifts.forEach(shift => {
+                const disp = getShiftDisplay(shift.name);
+                const el = document.createElement('div');
+                el.className = `w-full h-1/2 flex items-center justify-center font-bold text-sm md:text-base`;
+                el.setAttribute("style", disp.customStyle);
+                el.textContent = disp.text;
+                shiftsContainer.appendChild(el);
+            });
+
+        } else if (dayShifts.length > 2) {
+            shiftsContainer.className = "flex-1 overflow-y-auto p-1 text-xs space-y-1";
+            dayShifts.forEach(shift => {
+                const disp = getShiftDisplay(shift.name);
+                const el = document.createElement('div');
+                el.className = `rounded p-1 text-center font-medium text-xs md:text-sm`;
+                el.setAttribute("style", disp.customStyle);
+                el.textContent = disp.text;
+                shiftsContainer.appendChild(el);
+            });
+        }
+
+        cell.appendChild(wrapper);
+        cell.appendChild(shiftsContainer);
+
+        cell.addEventListener('click', () => openModal(dateString, dayShifts));
+        return cell;
+    }
+
 
         function openModal(dateString, dayShifts = []) {
             modal.classList.remove('hidden');
