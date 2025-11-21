@@ -28,21 +28,27 @@
     <div id="appContent" class="hidden w-full h-full flex flex-col">
 
         <header class="flex items-center justify-between px-4 py-2 border-b border-gray-300 flex-none">
-            <!-- <h2 class="text-2xl font-bold text-blue-700">Mario</h2> -->
             <img src="./assets/images/AWS.png" alt="Logo" class="h-8 w-auto object-contain">
 
-
-            <div class="flex items-center space-x-2">
-                <button id="prevMonth" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+            <!-- Contenedor alineado a la derecha -->
+            <div class="flex items-center justify-end w-full">
+                <!-- Botón anterior -->
+                <button id="prevMonth" class="p-2 rounded-full hover:bg-gray-200 transition-colors mr-2">
                     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7">
                         </path>
                     </svg>
                 </button>
 
-                <h2 id="monthYear" class="text-lg font-semibold w-40 text-center"></h2>
+                <!-- Mes y año -->
+                <div class="w-48 flex justify-center">
+                    <h2 id="monthYear"
+                        class="text-base font-semibold text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    </h2>
+                </div>
 
-                <button id="nextMonth" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                <!-- Botón siguiente -->
+                <button id="nextMonth" class="p-2 rounded-full hover:bg-gray-200 transition-colors ml-2">
                     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
@@ -54,7 +60,6 @@
             <div id="calendarGrid" class="w-full h-full bg-gray-200 border border-gray-200 rounded-lg shadow-lg">
             </div>
         </main>
-
 
     </div>
 
@@ -83,30 +88,18 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Seleccionar Turno(s)</label>
                         <div id="shiftOptionsContainer" class="grid grid-cols-3 gap-2">
-                            <!-- <button type="button" data-name="Mañana"
-                                class="p-3 border-2 border-gray-300 rounded-lg text-center font-bold bg-yellow-400 text-black hover:bg-yellow-500">M</button>
+                            <button type="button" data-name="Mañana"
+                                class="shift-btn p-3 border-2 rounded-lg font-bold">M</button>
                             <button type="button" data-name="Tarde"
-                                class="p-3 border-2 border-gray-300 rounded-lg text-center font-bold bg-rose-400 text-black hover:bg-rose-500">T</button>
+                                class="shift-btn p-3 border-2 rounded-lg font-bold">T</button>
                             <button type="button" data-name="Noche"
-                                class="p-3 border-2 border-gray-300 rounded-lg text-center font-bold bg-blue-400 text-black hover:bg-blue-500">N</button>
+                                class="shift-btn p-3 border-2 rounded-lg font-bold">N</button>
                             <button type="button" data-name="Central"
-                                class="p-3 border-2 border-gray-300 rounded-lg text-center font-bold bg-sky-500 text-black hover:bg-sky-600">C</button>
+                                class="shift-btn p-3 border-2 rounded-lg font-bold">C</button>
                             <button type="button" data-name="Vacaciones"
-                                class="p-3 border-2 border-gray-300 rounded-lg text-center font-bold bg-orange-400 text-black hover:bg-orange-500">Vac</button>
+                                class="shift-btn p-3 border-2 rounded-lg font-bold">Vac</button>
                             <button type="button" data-name="Libre"
-                                class="p-3 border-2 border-gray-300 rounded-lg text-center font-medium bg-gray-500 text-white hover:bg-gray-600">Libre</button> -->
-                                <button type="button" data-name="Mañana" class="shift-btn p-3 border-2 rounded-lg font-bold">M</button>
-                                
-                                <button type="button" data-name="Tarde" class="shift-btn p-3 border-2 rounded-lg font-bold">T</button>
-                                
-                                <button type="button" data-name="Noche" class="shift-btn p-3 border-2 rounded-lg font-bold">N</button>
-                                
-                                <button type="button" data-name="Central" class="shift-btn p-3 border-2 rounded-lg font-bold">C</button>
-                                
-                                <button type="button" data-name="Vacaciones" class="shift-btn p-3 border-2 rounded-lg font-bold">Vac</button>
-                                
-                                <button type="button" data-name="Libre" class="shift-btn p-3 border-2 rounded-lg font-medium">Libre</button>
-
+                                class="shift-btn p-3 border-2 rounded-lg font-medium">Libre</button>
                         </div>
                     </div>
                 </div>
