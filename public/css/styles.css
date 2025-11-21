@@ -1,0 +1,103 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  /* Altura real del móvil (corrige barra del navegador) */
+  overflow: hidden;
+  /* 🚫 NO SCROLL */
+}
+
+body {
+  font-family: "Inter", sans-serif;
+}
+
+#appContent {
+  width: 100%;
+  height: 100dvh;
+  /* la app ocupa EXACTAMENTE la pantalla */
+  overflow: hidden;
+  /* sin scroll */
+  display: flex;
+  flex-direction: column;
+}
+
+/* El calendario ocupa TODO el espacio restante */
+#calendarGrid {
+  flex: 1;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  /* todas las filas misma altura */
+}
+
+/* 🔴 Estilo del día actual */
+.today-number {
+  border: 2px solid red;
+  border-radius: 50%;
+  padding: 2px 6px;
+  /* ajusta el círculo */
+  display: inline-block;
+  line-height: 1;
+}
+
+.day-number-wrapper {
+  display: flex;
+  justify-content: flex-start; /* ⬅️ alinea el número a la izquierda */
+  align-items: center;
+  height: 22px;
+  margin-top: 2px;
+  padding-left: 4px; /* pequeño margen para que no toque el borde */
+}
+
+/* Días que no pertenecen al mes actual */
+.other-month {
+  opacity: 0.35;
+}
+
+/* 📌 Calendario SIN alturas fijas */
+/* Las celdas se adaptan perfectamente al alto */
+#calendarGrid > div {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.selected-shift {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  position: relative;
+}
+
+.selected-shift::after {
+  content: "✓";
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+}
+
+#shiftOptionsContainer button {
+  transition: all 0.15s ease-in-out;
+}
+
+/* ----------------------------------------------------
+        📱 FIX PARA MÓVIL → Ajustar ancho del campo de fecha
+        ---------------------------------------------------- */
+@media (max-width: 480px) {
+  #shiftDate {
+    max-width: 200px;
+    margin-left: auto;
+    margin-right: auto;
+    display: block;
+    text-align: center;
+  }
+}
