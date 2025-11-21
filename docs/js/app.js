@@ -345,10 +345,11 @@ function createDayCell(year, month, day, isOtherMonth = false, realIndex = null)
 
     const dayShifts = allShifts.filter(s => s.date === dateString);
 
+    // Para un solo turno
     if (dayShifts.length === 1) {
         const disp = getShiftDisplay(dayShifts[0].name);
         const el = document.createElement('div');
-        el.className = `w-full h-full flex items-center justify-center font-bold text-base md:text-lg`;
+        el.className = `w-full h-full flex items-center justify-center font-bold shift-single`;
         el.setAttribute("style", disp.customStyle);
         el.textContent = disp.text;
         shiftsContainer.appendChild(el);
@@ -357,18 +358,18 @@ function createDayCell(year, month, day, isOtherMonth = false, realIndex = null)
         dayShifts.forEach(shift => {
             const disp = getShiftDisplay(shift.name);
             const el = document.createElement('div');
-            el.className = `w-full h-1/2 flex items-center justify-center font-bold text-sm md:text-base`;
+            el.className = `w-full h-1/2 flex items-center justify-center font-bold shift-double`;
             el.setAttribute("style", disp.customStyle);
             el.textContent = disp.text;
             shiftsContainer.appendChild(el);
         });
 
     } else if (dayShifts.length > 2) {
-        shiftsContainer.className = "flex-1 overflow-y-auto p-1 text-xs space-y-1";
+        shiftsContainer.className = "flex-1 overflow-y-auto p-1 space-y-1 shift-multiple-container";
         dayShifts.forEach(shift => {
             const disp = getShiftDisplay(shift.name);
             const el = document.createElement('div');
-            el.className = `rounded p-1 text-center font-medium text-xs md:text-sm`;
+            el.className = `rounded p-1 text-center font-medium shift-multiple`;
             el.setAttribute("style", disp.customStyle);
             el.textContent = disp.text;
             shiftsContainer.appendChild(el);
