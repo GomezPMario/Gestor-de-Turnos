@@ -554,6 +554,7 @@ let allShifts = [];
 let currentDate = new Date();
 let globalDaysInMonth = 0;
 let selectedShiftsOrder = []; // Array para guardar el orden de selección
+let isProcessing = false;
 
 // IMPORTANTE: Al estar en un archivo externo, aseguramos que el DOM cargue antes 
 // moviendo la selección de elementos dentro de initApp o asegurando que el script cargue al final.
@@ -930,25 +931,40 @@ function applyShiftColorsToButtons() {
 async function saveShift(e) {
     e.preventDefault();
 
+    // 🔥 Verificar si ya hay una petición en proceso
+    if (isProcessing) {
+        console.log("⏳ Ya hay una petición en proceso, esperando...");
+        return;
+    }
+
     console.log("🔧 Iniciando guardado de turnos...");
 
     const date = formatDateForAPI(shiftDateInput.value);
-    const displayDate = shiftDateInput.value; // Guardar para el formato de display
     const oldIds = JSON.parse(shiftForm.dataset.existingIds || "[]");
-    const selectedShifts = [...selectedShiftsOrder]; // Copiar el array
+    const selectedShifts = [...selectedShiftsOrder];
 
     console.log("📅 Fecha:", date);
     console.log("🗑️ IDs a eliminar:", oldIds);
     console.log("📋 Turnos seleccionados:", selectedShifts);
 
-    // 🔥 ACTUALIZACIÓN OPTIMISTA: Actualizar el UI inmediatamente
-    updateUIOptimistically(date, selectedShifts, oldIds);
+    // 🔥 Marcar como procesando
+    isProcessing = true;
 
-    // Cerrar el modal inmediatamente
-    closeModal();
+    try {
+        // ACTUALIZACIÓN OPTIMISTA: Actualizar el UI inmediatamente
+        updateUIOptimistically(date, selectedShifts, oldIds);
 
-    // 🔥 PROCESAR EN SEGUNDO PLANO: Hacer las peticiones a la API
-    processBackgroundRequests(date, selectedShifts, oldIds);
+        // Cerrar el modal inmediatamente
+        closeModal();
+
+        // PROCESAR EN SEGUNDO PLANO: Hacer las peticiones a la API
+        await processBackgroundRequests(date, selectedShifts, oldIds);
+
+    } finally {
+        // 🔥 Siempre liberar el flag, incluso si hay error
+        isProcessing = false;
+        console.log("✅ Procesamiento completado, flag liberado");
+    }
 }
 
 // 🔥 NUEVA FUNCIÓN: Actualizar el UI inmediatamente sin esperar al servidor
@@ -1027,20 +1043,35 @@ async function processDeleteBackgroundRequests(ids) {
 }
 
 async function deleteDayShifts() {
+    // 🔥 Verificar si ya hay una petición en proceso
+    if (isProcessing) {
+        console.log("⏳ Ya hay una petición en proceso, esperando...");
+        return;
+    }
+
     const ids = JSON.parse(shiftForm.dataset.existingIds || "[]");
     const date = formatDateForAPI(shiftDateInput.value);
 
     console.log("🗑️ Eliminando turnos del día:", date, "IDs:", ids);
 
-    // 🔥 ACTUALIZACIÓN OPTIMISTA: Eliminar inmediatamente del UI
-    allShifts = allShifts.filter(shift => !ids.includes(shift.id));
-    renderCalendar();
+    // 🔥 Marcar como procesando
+    isProcessing = true;
 
-    // Cerrar el modal inmediatamente
-    closeModal();
+    try {
+        // ACTUALIZACIÓN OPTIMISTA: Eliminar inmediatamente del UI
+        allShifts = allShifts.filter(shift => !ids.includes(shift.id));
+        renderCalendar();
 
-    // 🔥 PROCESAR EN SEGUNDO PLANO: Eliminar de la base de datos
-    processDeleteBackgroundRequests(ids);
+        // Cerrar el modal inmediatamente
+        closeModal();
+
+        // PROCESAR EN SEGUNDO PLANO: Eliminar de la base de datos
+        await processDeleteBackgroundRequests(ids);
+
+    } finally {
+        // 🔥 Siempre liberar el flag
+        isProcessing = false;
+    }
 }
 
 // 🔥 NUEVA FUNCIÓN: Procesar eliminaciones en segundo plano
