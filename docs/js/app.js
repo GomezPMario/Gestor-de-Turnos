@@ -546,7 +546,7 @@ function getShiftDisplay(name) {
 
 /* ---------- CONFIG ------------- */
 // const API_BASE = "https://gestor-de-turnos-kp3t.onrender.com";
-const API_BASE = "https://gestor-de-turnos-nine.vercel.app/";
+const API_BASE = "https://gestor-de-turnos-nine.vercel.app";
 const API_URL = `${API_BASE}/shifts`;
 
 /* ---------- Estado y DOM ---------- */
