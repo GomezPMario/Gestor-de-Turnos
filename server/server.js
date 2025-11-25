@@ -106,8 +106,12 @@ const app = express();
 app.use(express.json());
 
 app.use(cors({
-    origin: '*', // Permitir todas las fuentes (útil para desarrollo y despliegue en Vercel)
-}
+    origin: [
+        "https://gomezpmario.github.io",   // ⚠️ PON AQUÍ TU URL DE GITHUB PAGES
+        "http://localhost:3000"
+    ],
+    methods: ["GET", "POST", "DELETE"]
+}));
 
 // Configuración SSL
 const SSL_CONFIG =
