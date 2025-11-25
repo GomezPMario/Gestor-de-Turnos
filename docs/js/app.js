@@ -547,7 +547,7 @@ function getShiftDisplay(name) {
 /* ---------- CONFIG ------------- */
 // const API_BASE = "https://gestor-de-turnos-kp3t.onrender.com";
 const API_BASE = "https://gestor-de-turnos-nine.vercel.app";
-const API_URL = `${API_BASE}/shifts`;
+const API_URL = `${API_BASE}/api/shifts`;
 
 /* ---------- Estado y DOM ---------- */
 let allShifts = [];
@@ -925,23 +925,39 @@ function applyShiftColorsToButtons() {
 
 async function saveShift(e) {
     e.preventDefault();
+
+    console.log("🔧 Iniciando guardado de turnos...");
+
     const date = formatDateForAPI(shiftDateInput.value);
     const oldIds = JSON.parse(shiftForm.dataset.existingIds || "[]");
 
+    console.log("📅 Fecha:", date);
+    console.log("🗑️ IDs a eliminar:", oldIds);
+    console.log("📋 Turnos seleccionados:", selectedShiftsOrder);
+
     // Eliminar turnos existentes
     for (const id of oldIds) {
-        try { await deleteShift(id); } catch (e) { }
+        try {
+            console.log("❌ Eliminando turno ID:", id);
+            await deleteShift(id);
+        } catch (e) {
+            console.error("Error eliminando turno:", e);
+        }
     }
 
-    // 🔥 IMPORTANTE: Crear nuevos turnos en el orden guardado
-    // Los existentes primero, luego los nuevos (en el orden de selectedShiftsOrder)
+    // Crear nuevos turnos en el orden guardado
     for (const shiftName of selectedShiftsOrder) {
         try {
+            console.log("✅ Creando turno:", shiftName, "para fecha:", date);
             await createShift({ date, name: shiftName });
-        } catch (e) { }
+        } catch (e) {
+            console.error("Error creando turno:", e);
+        }
     }
 
+    console.log("🔄 Recargando turnos...");
     await loadShifts();
+    console.log("✅ Guardado completado");
     closeModal();
 }
 

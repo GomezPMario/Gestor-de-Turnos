@@ -108,9 +108,11 @@ app.use(express.json());
 app.use(cors({
     origin: [
         "https://gomezpmario.github.io",   // ⚠️ PON AQUÍ TU URL DE GITHUB PAGES
-        "http://localhost:3000"
+        "http://localhost:3000",
+        "https://gestor-de-turnos-nine.vercel.app/"
     ],
-    methods: ["GET", "POST", "DELETE"]
+    methods: ["GET", "POST", "DELETE"],
+    credentials: true
 }));
 
 // Configuración SSL
@@ -139,7 +141,7 @@ const pool = mysql.createPool({
 // =====================
 
 // Obtener todos los turnos
-app.get("/shifts", async (req, res) => {
+app.get("/api/shifts", async (req, res) => {
     try {
         const [rows] = await pool.query(`
             SELECT 
@@ -158,7 +160,7 @@ app.get("/shifts", async (req, res) => {
 });
 
 // Crear un turno
-app.post("/shifts", async (req, res) => {
+app.post("/api/shifts", async (req, res) => {
     try {
         const { date, name } = req.body;
 
@@ -179,7 +181,7 @@ app.post("/shifts", async (req, res) => {
 });
 
 // Borrar un turno
-app.delete("/shifts/:id", async (req, res) => {
+app.delete("/api/shifts/:id", async (req, res) => {
     try {
         await pool.query("DELETE FROM shifts WHERE id = ?", [req.params.id]);
         res.sendStatus(200);
