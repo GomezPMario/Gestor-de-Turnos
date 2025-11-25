@@ -186,8 +186,19 @@ app.delete("/shifts/:id", async (req, res) => {
 //     INICIAR SERVIDOR
 // =====================
 
-const PORT = process.env.PORT || 8090;
+// const PORT = process.env.PORT || 8090;
 
-app.listen(PORT, () => {
-    console.log(`Backend corriendo en puerto ${PORT}`);
-});
+// app.listen(PORT, () => {
+//     console.log(`Backend corriendo en puerto ${PORT}`);
+// });
+
+// Solo escuchamos el puerto si NO estamos en producción (para que te funcione en local)
+if (process.env.NODE_ENV !== 'production') {
+    const PORT = process.env.PORT || 8090;
+    app.listen(PORT, () => {
+        console.log(`Backend corriendo en local puerto ${PORT}`);
+    });
+}
+
+// IMPORTANTE: Exportar 'app' por defecto para que Vercel lo coja como Serverless Function
+export default app;
