@@ -911,10 +911,20 @@ function setupOptionButtons() {
                 // Si ya está seleccionado, quitarlo del orden
                 btn.classList.remove('selected-shift');
                 selectedShiftsOrder = selectedShiftsOrder.filter(name => name !== shiftName);
+
+                // 🔥 Restaurar colores originales cuando se deselecciona
+                const disp = getShiftDisplay(shiftName);
+                btn.setAttribute("style", disp.customStyle);
+
             } else {
-                // Si no está seleccionado, agregarlo al FINAL del orden (cola)
+                // Si no está seleccionado, agregarlo al FINAL del orden
                 btn.classList.add('selected-shift');
                 selectedShiftsOrder.push(shiftName);
+
+                // 🔥 Aplicar estilos de selección usando setProperty para poder usar "important"
+                btn.style.setProperty('background-color', '#3b82f6', 'important');
+                btn.style.setProperty('color', 'white', 'important');
+                btn.style.setProperty('border-color', '#2563eb', 'important');
             }
         }
     });
@@ -924,7 +934,17 @@ function applyShiftColorsToButtons() {
     document.querySelectorAll(".shift-btn").forEach(btn => {
         const name = btn.dataset.name;
         const disp = getShiftDisplay(name);
+
+        // 🔥 Aplicar estilos base
         btn.setAttribute("style", disp.customStyle);
+
+        // 🔥 Si está seleccionado, forzar los estilos de selección
+        if (btn.classList.contains('selected-shift')) {
+            // usar setProperty para poder pasar el tercer argumento "important"
+            btn.style.setProperty('background-color', '#3b82f6', 'important');
+            btn.style.setProperty('color', 'white', 'important');
+            btn.style.setProperty('border-color', '#2563eb', 'important');
+        }
     });
 }
 
