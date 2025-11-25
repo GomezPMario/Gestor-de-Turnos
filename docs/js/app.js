@@ -888,12 +888,16 @@ function openModal(dateString, dayShifts = []) {
     });
 
     deleteButton.classList.toggle('hidden', ids.length === 0);
+
+    // Actualizar título del modal según si hay turnos existentes
+    modalTitle.textContent = ids.length > 0 ? "Editar Turnos" : "Añadir Turnos";
 }
 
 function closeModal() {
     modal.classList.add('hidden');
     shiftForm.reset();
     selectedShiftsOrder = []; // Limpiar el orden al cerrar
+    delete shiftForm.dataset.existingIds; // Limpiar datos existentes
 }
 
 function setupOptionButtons() {
@@ -929,45 +933,130 @@ async function saveShift(e) {
     console.log("🔧 Iniciando guardado de turnos...");
 
     const date = formatDateForAPI(shiftDateInput.value);
+    const displayDate = shiftDateInput.value; // Guardar para el formato de display
     const oldIds = JSON.parse(shiftForm.dataset.existingIds || "[]");
+    const selectedShifts = [...selectedShiftsOrder]; // Copiar el array
 
     console.log("📅 Fecha:", date);
     console.log("🗑️ IDs a eliminar:", oldIds);
-    console.log("📋 Turnos seleccionados:", selectedShiftsOrder);
+    console.log("📋 Turnos seleccionados:", selectedShifts);
 
-    // Eliminar turnos existentes
-    for (const id of oldIds) {
-        try {
-            console.log("❌ Eliminando turno ID:", id);
-            await deleteShift(id);
-        } catch (e) {
-            console.error("Error eliminando turno:", e);
-        }
-    }
+    // 🔥 ACTUALIZACIÓN OPTIMISTA: Actualizar el UI inmediatamente
+    updateUIOptimistically(date, selectedShifts, oldIds);
 
-    // Crear nuevos turnos en el orden guardado
-    for (const shiftName of selectedShiftsOrder) {
-        try {
-            console.log("✅ Creando turno:", shiftName, "para fecha:", date);
-            await createShift({ date, name: shiftName });
-        } catch (e) {
-            console.error("Error creando turno:", e);
-        }
-    }
-
-    console.log("🔄 Recargando turnos...");
-    await loadShifts();
-    console.log("✅ Guardado completado");
+    // Cerrar el modal inmediatamente
     closeModal();
+
+    // 🔥 PROCESAR EN SEGUNDO PLANO: Hacer las peticiones a la API
+    processBackgroundRequests(date, selectedShifts, oldIds);
+}
+
+// 🔥 NUEVA FUNCIÓN: Actualizar el UI inmediatamente sin esperar al servidor
+function updateUIOptimistically(date, selectedShifts, oldIds) {
+    // Convertir fecha al formato YYYY-MM-DD para buscar en allShifts
+    const dateString = date; // Ya está en formato YYYY-MM-DD
+
+    // Eliminar turnos existentes del array allShifts
+    allShifts = allShifts.filter(shift => !oldIds.includes(shift.id));
+
+    // Agregar nuevos turnos al array allShifts
+    selectedShifts.forEach(shiftName => {
+        // Crear un ID temporal (negativo) para los nuevos turnos
+        const tempId = -Math.random(); // ID temporal único
+        allShifts.push({
+            id: tempId,
+            date: dateString,
+            name: shiftName
+        });
+    });
+
+    // Re-renderizar el calendario inmediatamente
+    renderCalendar();
+
+    console.log("✅ UI actualizado optimistamente");
+}
+
+// 🔥 NUEVA FUNCIÓN: Procesar peticiones en segundo plano
+async function processBackgroundRequests(date, selectedShifts, oldIds) {
+    try {
+        // 1. Eliminar turnos existentes
+        for (const id of oldIds) {
+            try {
+                console.log("❌ Eliminando turno ID:", id);
+                await deleteShift(id);
+            } catch (e) {
+                console.error("Error eliminando turno:", e);
+            }
+        }
+
+        // 2. Crear nuevos turnos
+        for (const shiftName of selectedShifts) {
+            try {
+                console.log("✅ Creando turno:", shiftName, "para fecha:", date);
+                await createShift({ date, name: shiftName });
+            } catch (e) {
+                console.error("Error creando turno:", e);
+            }
+        }
+
+        // 3. Sincronizar con el servidor (opcional, para asegurar consistencia)
+        console.log("🔄 Sincronizando con servidor...");
+        await loadShifts(); // Esto actualizará el estado con los IDs reales del servidor
+
+        console.log("✅ Procesamiento en segundo plano completado");
+    } catch (error) {
+        console.error("❌ Error en procesamiento en segundo plano:", error);
+        // Podrías mostrar una notificación al usuario aquí si falla
+    }
+}
+
+// 🔥 NUEVA FUNCIÓN: Procesar eliminaciones en segundo plano
+async function processDeleteBackgroundRequests(ids) {
+    try {
+        for (const id of ids) {
+            try {
+                await deleteShift(id);
+            } catch (e) {
+                console.error("Error eliminando turno:", e);
+            }
+        }
+        console.log("✅ Eliminación en segundo plano completada");
+    } catch (error) {
+        console.error("❌ Error en eliminación en segundo plano:", error);
+    }
 }
 
 async function deleteDayShifts() {
     const ids = JSON.parse(shiftForm.dataset.existingIds || "[]");
-    for (const id of ids) {
-        try { await deleteShift(id); } catch (e) { }
-    }
-    await loadShifts();
+    const date = formatDateForAPI(shiftDateInput.value);
+
+    console.log("🗑️ Eliminando turnos del día:", date, "IDs:", ids);
+
+    // 🔥 ACTUALIZACIÓN OPTIMISTA: Eliminar inmediatamente del UI
+    allShifts = allShifts.filter(shift => !ids.includes(shift.id));
+    renderCalendar();
+
+    // Cerrar el modal inmediatamente
     closeModal();
+
+    // 🔥 PROCESAR EN SEGUNDO PLANO: Eliminar de la base de datos
+    processDeleteBackgroundRequests(ids);
+}
+
+// 🔥 NUEVA FUNCIÓN: Procesar eliminaciones en segundo plano
+async function processDeleteBackgroundRequests(ids) {
+    try {
+        for (const id of ids) {
+            try {
+                await deleteShift(id);
+            } catch (e) {
+                console.error("Error eliminando turno:", e);
+            }
+        }
+        console.log("✅ Eliminación en segundo plano completada");
+    } catch (error) {
+        console.error("❌ Error en eliminación en segundo plano:", error);
+    }
 }
 
 function changeMonth(offset) {
