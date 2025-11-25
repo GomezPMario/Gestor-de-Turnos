@@ -103,8 +103,11 @@ import dotenv from "dotenv";
 dotenv.config(); // Cargar .env
 
 const app = express();
-app.use(cors());
 app.use(express.json());
+
+app.use(cors({
+    origin: '*', // Permitir todas las fuentes (útil para desarrollo y despliegue en Vercel)
+}
 
 // Configuración SSL
 const SSL_CONFIG =
