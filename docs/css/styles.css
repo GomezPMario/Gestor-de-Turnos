@@ -67,7 +67,7 @@ body {
   overflow: hidden;
 }
 
-/* .selected-shift {
+.selected-shift {
   background-color: #3b82f6 !important;
   color: white !important;
   border-color: #2563eb !important;
@@ -85,30 +85,9 @@ body {
   color: white;
 }
 
-#shiftOptionsContainer button {
+/* #shiftOptionsContainer button {
   transition: all 0.15s ease-in-out;
 } */
-
-.selected-shift {
-  /* 🔥 QUITAR estas líneas que sobrescriben los colores */
-  /* background-color: #3b82f6 !important; */
-  /* color: white !important; */
-  
-  /* 🔥 MANTENER solo el borde azul y el check */
-  border-color: #2563eb !important;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  position: relative;
-}
-
-.selected-shift::after {
-  content: "✓";
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  font-size: 14px;
-  font-weight: bold;
-  color: white;
-}
 
 #shiftOptionsContainer button {
   transition: all 0.15s ease-in-out;
