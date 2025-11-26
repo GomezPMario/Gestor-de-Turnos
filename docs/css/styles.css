@@ -68,9 +68,6 @@ body {
 }
 
 .selected-shift {
-  /* background-color: #3b82f6 !important;
-  color: white !important;
-  border-color: #2563eb !important; */
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   position: relative;
 }
@@ -84,10 +81,6 @@ body {
   font-weight: bold;
   color: white;
 }
-
-/* #shiftOptionsContainer button {
-  transition: all 0.15s ease-in-out;
-} */
 
 #shiftOptionsContainer button {
   transition: all 0.15s ease-in-out;
