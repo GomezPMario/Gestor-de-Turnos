@@ -876,15 +876,28 @@ function openModal(dateString, dayShifts = []) {
     // Inicializar el orden de selección con los turnos existentes
     selectedShiftsOrder = dayShifts.map(s => s.name);
 
-    // Limpiar selecciones previas
-    document.querySelectorAll('#shiftOptionsContainer button')
-        .forEach(b => b.classList.remove('selected-shift'));
+    console.log("📱 Abriendo modal - Fecha:", dateString);
+    console.log("📱 Turnos existentes:", dayShifts.map(s => s.name));
 
-    // Marcar como seleccionados los turnos existentes
+    // 🔥 LIMPIAR COMPLETAMENTE todos los botones primero
+    document.querySelectorAll('#shiftOptionsContainer button').forEach(btn => {
+        btn.classList.remove('selected-shift');
+
+        // 🔥 RESTAURAR COLORES ORIGINALES de cada botón
+        const name = btn.dataset.name;
+        const disp = getShiftDisplay(name);
+        btn.setAttribute("style", disp.customStyle);
+    });
+
+    // 🔥 SOLO DESPUÉS marcar como seleccionados los turnos existentes de ESTE día
     dayShifts.forEach(s => {
         const btn = document.querySelector(`#shiftOptionsContainer button[data-name="${s.name}"]`);
         if (btn) {
             btn.classList.add('selected-shift');
+            // 🔥 APLICAR ESTILOS DE SELECCIÓN solo a los que corresponden a este día
+            btn.style.setProperty('background-color', '#3b82f6', 'important');
+            btn.style.setProperty('color', 'white', 'important');
+            btn.style.setProperty('border-color', '#2563eb', 'important');
         }
     });
 
@@ -899,6 +912,14 @@ function closeModal() {
     shiftForm.reset();
     selectedShiftsOrder = []; // Limpiar el orden al cerrar
     delete shiftForm.dataset.existingIds; // Limpiar datos existentes
+
+    // 🔥 OPCIONAL: Limpiar también los estilos visuales al cerrar
+    document.querySelectorAll('#shiftOptionsContainer button').forEach(btn => {
+        btn.classList.remove('selected-shift');
+        const name = btn.dataset.name;
+        const disp = getShiftDisplay(name);
+        btn.setAttribute("style", disp.customStyle);
+    });
 }
 
 function setupOptionButtons() {
@@ -906,14 +927,14 @@ function setupOptionButtons() {
         const btn = e.target.closest('button');
         if (btn) {
             const shiftName = btn.dataset.name;
+            const disp = getShiftDisplay(shiftName);
 
             if (btn.classList.contains('selected-shift')) {
-                // Si ya está seleccionado, quitarlo del orden
+                // Si ya está seleccionado, quitarlo del orden y restaurar colores
                 btn.classList.remove('selected-shift');
                 selectedShiftsOrder = selectedShiftsOrder.filter(name => name !== shiftName);
 
-                // 🔥 Restaurar colores originales cuando se deselecciona
-                const disp = getShiftDisplay(shiftName);
+                // 🔥 RESTAURAR COLORES ORIGINALES
                 btn.setAttribute("style", disp.customStyle);
 
             } else {
@@ -921,11 +942,13 @@ function setupOptionButtons() {
                 btn.classList.add('selected-shift');
                 selectedShiftsOrder.push(shiftName);
 
-                // 🔥 Aplicar estilos de selección usando setProperty para poder usar "important"
+                // 🔥 APLICAR ESTILOS DE SELECCIÓN
                 btn.style.setProperty('background-color', '#3b82f6', 'important');
                 btn.style.setProperty('color', 'white', 'important');
                 btn.style.setProperty('border-color', '#2563eb', 'important');
             }
+
+            console.log("🔄 Orden actual:", selectedShiftsOrder);
         }
     });
 }
@@ -935,16 +958,8 @@ function applyShiftColorsToButtons() {
         const name = btn.dataset.name;
         const disp = getShiftDisplay(name);
 
-        // 🔥 Aplicar estilos base
+        // 🔥 SOLO aplicar colores base, NO manejar selección aquí
         btn.setAttribute("style", disp.customStyle);
-
-        // 🔥 Si está seleccionado, forzar los estilos de selección
-        if (btn.classList.contains('selected-shift')) {
-            // usar setProperty para poder pasar el tercer argumento "important"
-            btn.style.setProperty('background-color', '#3b82f6', 'important');
-            btn.style.setProperty('color', 'white', 'important');
-            btn.style.setProperty('border-color', '#2563eb', 'important');
-        }
     });
 }
 
