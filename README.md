@@ -12,21 +12,19 @@
 
 Este proyecto implementa una solución completa para la **gestión de turnos** mediante un **Backend API RESTful** (Node.js/Express) y un **Frontend de calendario** (Vanilla JavaScript).
 
-El sistema utiliza una **arquitectura distribuida y desacoplada** para garantizar escalabilidad y una gestión de credenciales segura, separando las tres capas principales en distintos servicios de *cloud*.
+El sistema utiliza una **arquitectura distribuida y desacoplada** para garantizar escalabilidad y una gestión de credenciales segura, separando las tres capas principales en distintos servicios en la nube.
 
 ---
 
 ## 🏗️ Arquitectura de Despliegue
 
-La solución está desplegada en una arquitectura de tres capas utilizando servicios *multi-platform* dedicados:
+La solución está desplegada en una arquitectura de tres capas utilizando servicios dedicados:
 
 | Componente | Plataforma | Tecnología Clave | Interconexión |
 | :--- | :--- | :--- | :--- |
 | **Frontend** | **GitHub Pages** | Vanilla JS / CSS | Consume la API del Backend desplegada en Vercel. |
-| **Backend (API)** | **Vercel** | Node.js / Express | Lógica de negocio, se conecta a la base de datos. |
+| **Backend (API)** | **Vercel** | Node.js / Express | Lógica de negocio; se conecta a la base de datos. |
 | **Base de Datos** | **Aiven** | MySQL | Servicio gestionado de persistencia de datos relacionales. |
-
-
 
 ---
 
@@ -37,13 +35,13 @@ La solución está desplegada en una arquitectura de tres capas utilizando servi
 * **`express`** (v5.1.0): Framework web para construir la API RESTful.
 * **`mysql2`** (v3.15.3): Cliente para la conexión a MySQL (Aiven).
 * **`dotenv`** (v17.2.3): Gestión de variables de entorno.
-* **`cors`** (v2.8.5): Habilita peticiones *Cross-Origin* desde el Frontend.
+* **`cors`** (v2.8.5): Habilita peticiones Cross-Origin desde el Frontend.
 
 ### Frontend (docs)
 
-* **Vanilla JavaScript (`/docs/js/app.js`):** Lógica del calendario, DOM y peticiones `fetch`.
-* **CSS (`/docs/css/styles.css`):** Estilismo, diseño responsivo y *layout* del calendario basado en **Grid CSS** y la fuente *Inter*.
-* **Assets (`/docs/assets/images/AWS.png`):** Logo utilizado en el encabezado.
+* **Vanilla JavaScript (`/docs/js/app.js`)**: Lógica del calendario, DOM y peticiones `fetch`.
+* **CSS (`/docs/css/styles.css`)**: Estilismo, diseño responsivo y layout del calendario basado en Grid CSS y la fuente Inter.
+* **Assets (`/docs/assets/images/AWS.png`)**: Logo utilizado en el encabezado.
 
 ---
 
@@ -57,15 +55,16 @@ Estas instrucciones detallan cómo poner en marcha el **Backend API** localmente
 * npm
 * Acceso a las credenciales de la base de datos MySQL (Aiven o local)
 
-### 1. Clonar e Instalar Dependencias
+### 1. Clonar e instalar dependencias
 
 ```bash
-# Navega a tu directorio de backend
 git clone <URL_DEL_REPOSITORIO>
 cd GestorTurnos
 npm install
+```
 
-### 2. Configurar Variables de Entorno
+### 2. Configurar variables de entorno
+
 Crea un archivo `.env` en la raíz del directorio del Backend. Este archivo **nunca debe ser subido al repositorio**.
 
 ```env
@@ -76,7 +75,8 @@ DB_DATABASE="<NOMBRE_DB>"
 DB_PORT=3306
 PORT=3000
 ```
-### 3. Ejecutar el Servidor Backend
+
+### 3. Ejecutar el servidor Backend
 
 ```bash
 npm start
@@ -88,7 +88,7 @@ npm start
 
 ### Backend Desplegado (Vercel)
 
-Para que la API funcione correctamente en Vercel, debes configurar las siguientes variables de entorno en el panel de control de Vercel (Settings > Environment Variables), utilizando los valores de tu instancia MySQL en Aiven:
+Para que la API funcione correctamente en Vercel, configura las siguientes variables de entorno en el panel de Vercel (Settings > Environment Variables) con los valores de tu instancia MySQL en Aiven:
 
 * `DB_HOST`
 * `DB_USER`
@@ -98,12 +98,13 @@ Para que la API funcione correctamente en Vercel, debes configurar las siguiente
 
 ### Frontend Desplegado (GitHub Pages)
 
-El Frontend está configurado para apuntar a la URL del Backend desplegado en Vercel. Si la URL cambia, debes actualizar la constante **`API_BASE`** en el archivo **`/docs/js/app.js`**:
+El Frontend está configurado para apuntar a la URL del Backend desplegado en Vercel. Si la URL cambia, actualiza la constante `API_BASE` en `/docs/js/app.js`:
 
 ```javascript
 // /docs/js/app.js
-const API_BASE = "[https://gestor-de-turnos-nine.vercel.app](https://gestor-de-turnos-nine.vercel.app)"; 
+const API_BASE = "https://gestor-de-turnos-nine.vercel.app";
 const API_URL = `${API_BASE}/api/shifts`;
+```
 
 ---
 
@@ -123,27 +124,27 @@ Los turnos se gestionan a través del endpoint `/api/shifts`:
 
 El Frontend utiliza la función `getShiftDisplay(name)` (definida en `/docs/js/app.js`) para mapear el nombre del turno a una representación visual concisa dentro del calendario:
 
-| Nombre del Turno | Abreviatura | Estilos CSS (del *inline style* en el DOM) |
+| Nombre del Turno | Abreviatura | Estilos CSS (inline) |
 | :--- | :--- | :--- |
-| **Mañana** | M | `background:#FFF699; color:#71685C;` |
-| **Tarde** | T | `background:#F499C2; color:#6A0A34;` |
-| **Noche** | N | `background:#7DCCC9; color:#096263;` |
-| **Central** | C | `background:#6ECFF6; color:#393578;` |
-| **Libre** | Libre | `background:#999999; color:#F8F8F8;` |
-| **Vacaciones** | Vac | `background:#F6977A; color:#7D210F;` |
+| **Mañana** | M | background:#FFF699; color:#71685C; |
+| **Tarde** | T | background:#F499C2; color:#6A0A34; |
+| **Noche** | N | background:#7DCCC9; color:#096263; |
+| **Central** | C | background:#6ECFF6; color:#393578; |
+| **Libre** | Libre | background:#999999; color:#F8F8F8; |
+| **Vacaciones** | Vac | background:#F6977A; color:#7D210F; |
 
 ---
 
 ## 👥 Contribución
 
-Si deseas contribuir al proyecto, sigue la guía a continuación:
+Si deseas contribuir al proyecto:
 
-1.  Haga un *fork* del repositorio.
-2.  Cree una rama para su característica o corrección: `git checkout -b feature/nombre-de-la-feature`.
-3.  Realice *commits* claros utilizando el estándar de **Conventional Commits** (e.g., `feat: añade endpoint de usuarios`).
-4.  Empuje los cambios a su *fork*: `git push origin feature/nombre-de-la-feature`.
-5.  Abra un **Pull Request** detallando los cambios.
+1. Haz un fork del repositorio.
+2. Crea una rama para tu feature o corrección: `git checkout -b feature/nombre-de-la-feature`.
+3. Realiza commits claros siguiendo Conventional Commits (ej.: `feat: añade endpoint de usuarios`).
+4. Empuja los cambios a tu fork: `git push origin feature/nombre-de-la-feature`.
+5. Abre un Pull Request describiendo los cambios.
 
 ## 📜 Licencia
 
-Este proyecto está distribuido bajo la licencia [**MIT License**](https://opensource.org/licenses/MIT).
+Este proyecto está distribuido bajo la licencia [MIT License](https://opensource.org/licenses/MIT).
